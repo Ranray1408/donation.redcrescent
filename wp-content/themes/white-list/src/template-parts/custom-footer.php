@@ -52,11 +52,15 @@ $arrow_svg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns=
                     . '</a>';
             }
 
-            if (!empty($footer_text_content) && !$hide_footer_info) {
-                echo '<div class="footer__text-content">
-                            <p class="footer__upper-text">' . $footer_text_upper_content . '</p>
-                            ' . do_shortcode($footer_text_content) . '
-                        </div>';
+            if (!$hide_footer_info && (!empty($footer_text_upper_content) || !empty($footer_text_content))) {
+                echo '<div class="footer__text-content">'
+                    . (!empty($footer_text_upper_content)
+                        ? '<p class="footer__upper-text">' . $footer_text_upper_content . '</p>'
+                        : '')
+                    . (!empty($footer_text_content)
+                        ? do_shortcode($footer_text_content)
+                        : '')
+                    . '</div>';
             }
 
             ?>
