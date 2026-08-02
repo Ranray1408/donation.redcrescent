@@ -85,7 +85,7 @@ const onLoad = () => {
 					accountId: fields.email,
 					firstName: fields['first-name'] || '',
 					email: fields.email || '',
-					lastName: `${fields['first-name'] || ''}`,
+					lastName: `${fields['last-name'] || ''}`,
 					phone: fields.phone || '',
 				}
 			};

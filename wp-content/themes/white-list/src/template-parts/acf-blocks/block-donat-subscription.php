@@ -17,9 +17,7 @@ $price1 = get_field_value($form_fields, 'price1');
 $price2 = get_field_value($form_fields, 'price2');
 $price3 = get_field_value($form_fields, 'price3');
 
-$custom_price_text = get_field_value($form_fields, 'custom_price_text');
 $name_text = get_field_value($form_fields, 'name_text');
-$second_name_text = get_field_value($form_fields, 'second_name_text');
 $email_text = get_field_value($form_fields, 'email_text');
 $phone_text = get_field_value($form_fields, 'phone_text');
 $date_text = get_field_value($form_fields, 'date_text');
@@ -37,9 +35,7 @@ $form_text = [
 	'price1' => $price1 ?? '',
 	'price2' => $price2 ?? '',
 	'price3' => $price3 ?? '',
-	'custom_price_text' => $custom_price_text ?? '',
 	'name_text' => $name_text ?? '',
-	'second_name_text' => $second_name_text ?? '',
 	'email_text' => $email_text ?? '',
 	'phone_text' => $phone_text ?? '',
 	'date_text' => $date_text ?? '',
@@ -132,11 +128,6 @@ $form_text = [
 									</label>';
 							}
 							?>
-							<label class="donat-block__form-radio-custom-sum-item">
-								<input class="js-validate-min-sum-500" name="custom-pay-sum"
-									type="number"
-									placeholder="<?php echo $form_text['custom_price_text']; ?> ₸">
-							</label>
 						</div>
 
 						<?php
@@ -145,12 +136,6 @@ $form_text = [
 								'validate' => 'js-validate-name',
 								'placeholder' => $form_text['name_text'],
 								'name' => 'first-name',
-								'required' => 'required'
-							],
-							[
-								'validate' => 'js-validate-name',
-								'placeholder' => $form_text['second_name_text'],
-								'name' => 'last-name',
 								'required' => 'required'
 							],
 							[

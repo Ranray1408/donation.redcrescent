@@ -306,51 +306,9 @@
                     "append": ""
                 },
                 {
-                    "key": "field_697f8e3c9e305",
-                    "label": "Custom price text",
-                    "name": "custom_price_text",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "translations": "translate",
-                    "maxlength": "",
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": ""
-                },
-                {
                     "key": "field_697f8e4c9e306",
                     "label": "Name text",
                     "name": "name_text",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "33",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "translations": "translate",
-                    "maxlength": "",
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": ""
-                },
-                {
-                    "key": "field_697f8e5c9e307",
-                    "label": "Second name text",
-                    "name": "second_name_text",
                     "aria-label": "",
                     "type": "text",
                     "instructions": "",
