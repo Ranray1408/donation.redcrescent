@@ -24,6 +24,9 @@ window.TipTopPaymentWidget = class {
 
 		const formattedDate = `${mm}${dd}${yyyy}`;
 
+		// Must be unique per payment: same donor may donate several times a day
+		const uniqueSuffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
 		// Base intent params from plugin settings
 		const intentParams = {
 			publicTerminalId: tiptopSettings.terminalId,
@@ -31,7 +34,7 @@ window.TipTopPaymentWidget = class {
 			currency: tiptopSettings.currency || 'KZT',
 			amount: paymentData.amount,
 			accountId: paymentData.userInfo.email,
-			externalId: paymentData.externalId || `payment_${paymentData.userInfo.email}_${formattedDate}`,
+			externalId: paymentData.externalId || `payment_${paymentData.userInfo.email}_${formattedDate}_${uniqueSuffix}`,
 			paymentSchema: 'Single',
 			userInfo: paymentData.userInfo,
 			receiptEmail: paymentData.userInfo.email,

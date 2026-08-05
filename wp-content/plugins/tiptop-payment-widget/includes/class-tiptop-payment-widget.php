@@ -68,7 +68,6 @@ class TipTopPaymentWidget {
 		$sql = "CREATE TABLE {$this->table_name} (
             id INT NOT NULL AUTO_INCREMENT,
             currency VARCHAR(10) NOT NULL,
-            success_redirect VARCHAR(255) NOT NULL,
             terminal_id VARCHAR(255) NOT NULL,
             description VARCHAR(255) DEFAULT '',
             instance_url VARCHAR(255) DEFAULT '',
@@ -87,7 +86,6 @@ class TipTopPaymentWidget {
 				'currency' => 'KZT',
 				'terminal_id' => 'pk_XXXXXXXXXXXX',
 				'description' => 'Donation',
-				'successRedirectUrl' => ''
 			]);
 		}
 	}
@@ -117,7 +115,6 @@ class TipTopPaymentWidget {
 		if (!$settings) {
 			$settings = (object)[
 				'currency' => '',
-				'success_redirect' => '',
 				'terminal_id' => '',
 				'description' => '',
 				'instance_url' => '',
@@ -206,7 +203,6 @@ class TipTopPaymentWidget {
 			$this->table_name,
 			[
 				'currency' => sanitize_text_field($_POST['currency']),
-				'success_redirect' => esc_url_raw($_POST['success_redirect']),
 				'terminal_id' => sanitize_text_field($_POST['terminal_id']),
 				'description' => sanitize_text_field($_POST['description']),
 				'instance_url' => esc_url_raw($_POST['instance_url']),
@@ -248,7 +244,6 @@ class TipTopPaymentWidget {
 
 		wp_localize_script('tiptop-payment-widget', 'tiptopSettings', [
 			'currency' => $settings->currency,
-			'successRedirect' => $settings->success_redirect,
 			'terminalId' => $settings->terminal_id,
 			'description' => $settings->description,
 			'ajaxUrl' => admin_url('admin-ajax.php'),
