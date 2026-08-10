@@ -453,27 +453,6 @@
                     "append": ""
                 },
                 {
-                    "key": "field_694d1aecff9b7",
-                    "label": "Date text",
-                    "name": "date_text",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "50",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "translations": "translate",
-                    "maxlength": "",
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": ""
-                },
-                {
                     "key": "field_694d05cd829d9",
                     "label": "Checkbox text",
                     "name": "checkbox_text",
@@ -536,5 +515,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1779580800
+    "modified": 1785898800
 }

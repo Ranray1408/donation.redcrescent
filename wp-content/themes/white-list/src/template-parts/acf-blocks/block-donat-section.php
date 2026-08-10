@@ -23,7 +23,6 @@ $name_text = get_field_value($form_fields, 'name_text');
 $second_name_text = get_field_value($form_fields, 'second_name_text');
 $email_text = get_field_value($form_fields, 'email_text');
 $phone_text = get_field_value($form_fields, 'phone_text');
-$date_text = get_field_value($form_fields, 'date_text');
 
 $checkbox_text = get_field_value($form_fields, 'checkbox_text');
 $submit_text = get_field_value($form_fields, 'submit_text');
@@ -41,7 +40,6 @@ $form_text = [
 	'second_name_text' => $second_name_text ?? '',
 	'email_text' => $email_text ?? '',
 	'phone_text' => $phone_text ?? '',
-	'date_text' => $date_text ?? '',
 	'checkbox_text' => $checkbox_text ?? '',
 	'submit_text' => $submit_text ?? '',
 ]

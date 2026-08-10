@@ -167,6 +167,13 @@ $form_text = [
 										</label>';
 							}
 							?>
+							<label class="donat-block__input-wrapper date" for="id-birth-date">
+								<span class="js-date-placeholder date-placeholder"><?php echo $form_text['date_text']; ?></span>
+								<input
+									type="date"
+									id="id-birth-date"
+									name="birth-date" />
+							</label>
 
 							<label class="donat-block__select-wrapper">
 								<select class="donat-block__select js-sf-agent-select" name="sf_agent_id">

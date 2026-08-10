@@ -87,6 +87,7 @@ const onLoad = () => {
 					email: fields.email || '',
 					lastName: `${fields['last-name'] || ''}`,
 					phone: fields.phone || '',
+					birth: fields['birth-date'] || '',
 				}
 			};
 
@@ -97,6 +98,7 @@ const onLoad = () => {
 			if (fields['first-name']) paymentData.metadata.firstName = fields['first-name'];
 			if (fields['last-name'])  paymentData.metadata.lastName  = fields['last-name'];
 			if (fields.phone)         paymentData.metadata.phone      = fields.phone;
+			if (fields['birth-date']) paymentData.metadata.birth     = fields['birth-date'];
 
 			// Agent ID
 			const agentSelect = form.querySelector('.js-sf-agent-select');
@@ -152,20 +154,18 @@ const onLoad = () => {
 	// }, false);
 
 
+	const birthDateInput = document.getElementById('id-birth-date');
+	const birthDatePlaceholder = document.querySelector('.js-date-placeholder');
+
 	function togglePlaceholder() {
-		const input = document.getElementById('id-birth-date');
-		const placeholder = document.querySelector('.js-date-placeholder');
+		if (!birthDateInput || !birthDatePlaceholder) return;
 
+		birthDatePlaceholder.style.display = birthDateInput.value ? 'none' : 'block';
+	}
 
-		if (!placeholder || !input) return;
-		if (input.value) {
-			placeholder.style.display = 'none';
-		} else {
-			placeholder.style.display = 'block';
-		}
-
-		input.addEventListener('input', togglePlaceholder);
-		input.addEventListener('change', togglePlaceholder);
+	if (birthDateInput) {
+		birthDateInput.addEventListener('input', togglePlaceholder);
+		birthDateInput.addEventListener('change', togglePlaceholder);
 	}
 
 	togglePlaceholder();
