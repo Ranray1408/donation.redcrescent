@@ -36,3 +36,44 @@ wp-content/themes/white-list/node_modules
 .vscode
 wp-content/themes/white-list/build
 tasks.txt
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+*.bak
+
+# --- WP runtime / generated ---
+/wp-content/cache/
+/wp-content/w3tc-config/
+/wp-content/maintenance/
+/wp-content/upgrade/
+/wp-content/upgrade-temp-backup/
+/wp-content/advanced-cache.php
+/wp-content/object-cache.php
+/wp-content/db.php
+/wp-content/debug.log
+/wp-content/blogs.dir/
+/wp-content/uploads.bk/
+
+# --- default WP themes (ship with core) ---
+/wp-content/themes/twentytwenty*/
+/wp-content/themes/.htaccess
+
+# --- third-party plugins (installed via wp-admin, not project code) ---
+/wp-content/plugins/All-In-One-WP-Migration-With-Import-master/
+/wp-content/plugins/fluent-smtp/
+/wp-content/plugins/w3-total-cache/
+/wp-content/plugins/webp-express/
+/wp-content/plugins/wp-security-audit-log/
+/wp-content/plugins/wp-yandex-metrika/
+
+# --- DB dumps / archives / local logs ---
+/db/
+*.sql
+*.sql.gz
+*.zip
+*.tar.gz
+*.log
+
+# --- WP auto-downloaded translations (re-downloaded by core) ---
+/wp-content/languages/

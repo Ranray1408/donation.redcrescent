@@ -489,3 +489,31 @@ Salesforce requires Donator First Name, Last Name, Phone to create a contact. Th
 form fields → frontend.js metadata → intentParams.metadata → TipTopPay webhook Data.Metadata → Salesforce
 ```
 `userInfo` fields (firstName, lastName, phone) still sent for widget pre-fill UX — but Salesforce reads from metadata keys instead.
+
+---
+
+## [2026-08-25] Перенесення проєкту в новий репозиторій + копія з прода
+
+### Що зроблено
+- Знято повну копію прод-сайту в новий локальний каталог `D:\Servers\laragon\www\donation-redcrescent` (URL: `http://localhost.redcrescent/`).
+- База даних для цієї копії — `donation-redcrescent`.
+- Старий каталог `D:\Servers\laragon\www\redcrescent` залишено **тільки як референс** — далі в ньому не працюємо.
+
+### Git
+- Історію git збережено повністю (53 коміти, гілка `master`) — репозиторій не переініціалізовували.
+- Старий remote `git@github.com:Ranray1408/redcrescent.git` **повністю видалено** з конфіга (разом з remote-tracking гілками).
+- Єдиний remote тепер: `origin` = `git@github.com:Ranray1408/donation.redcrescent.git`.
+- Перевірка адреси: `git remote -v`.
+- Перший пуш в новий репозиторій: `git push -u origin master`.
+
+### .gitignore — додано
+- OS/редактор: `.DS_Store`, `Thumbs.db`, `*.bak`.
+- WP runtime/generated: `wp-content/cache/`, `w3tc-config/`, `maintenance/`, `upgrade/`, `upgrade-temp-backup/`, drop-in'и `advanced-cache.php`, `object-cache.php`, `db.php`, `debug.log`.
+- Дефолтні теми WP: `wp-content/themes/twentytwenty*/`, `wp-content/themes/.htaccess`.
+- Сторонні плагіни (ставляться через wp-admin, не є кодом проєкту): `All-In-One-WP-Migration-With-Import-master`, `fluent-smtp`, `w3-total-cache`, `webp-express`, `wp-security-audit-log`, `wp-yandex-metrika`.
+- Дампи/архіви/логи: `/db/`, `*.sql`, `*.sql.gz`, `*.zip`, `*.tar.gz`, `*.log`.
+
+### Стан перед першим комітом
+- Реальні зміни коду з прода (не мовні файли): плагін `tiptop-payment-widget` (5 файлів) + тема `white-list` (11 файлів).
+- Видалені з репозиторію: `db/crescent.sql`, `instructions.txt`, `instructions.ru.txt`, `payment-widget.html`, 4 × `.DS_Store` у `advanced-custom-fields-pro`.
+- Відкрите питання: `wp-content/languages/` (159 файлів у трекінгу, ~78 змінених + 13 нових) — це автогенеровані переклади WP, кандидат на ігнор через `git rm -r --cached`. Рішення за замовником.
