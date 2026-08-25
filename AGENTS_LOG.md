@@ -517,3 +517,13 @@ form fields → frontend.js metadata → intentParams.metadata → TipTopPay web
 - Реальні зміни коду з прода (не мовні файли): плагін `tiptop-payment-widget` (5 файлів) + тема `white-list` (11 файлів).
 - Видалені з репозиторію: `db/crescent.sql`, `instructions.txt`, `instructions.ru.txt`, `payment-widget.html`, 4 × `.DS_Store` у `advanced-custom-fields-pro`.
 - Відкрите питання: `wp-content/languages/` (159 файлів у трекінгу, ~78 змінених + 13 нових) — це автогенеровані переклади WP, кандидат на ігнор через `git rm -r --cached`. Рішення за замовником.
+
+### Результат (виконано)
+- Коміт `Sync with production + migrate to donation.redcrescent repo` — код з прода + нові правила ігнору.
+- `wp-content/languages/` прибрано з трекінгу (`git rm -r --cached`) і додано в `.gitignore` — це автопереклади ядра WP (`.po`/`.mo`/`.l10n.php`/`*-<md5>.json` для Гутенберга), WP перезавантажує їх сам. Перекладів теми `white-list` там немає.
+- **`db/` вичищено з усієї історії** через `git filter-branch --index-filter` + `reflog expire` + `gc --prune=now`. Було 3 версії дампа (~5.9 МБ). SHA всіх комітів змінилися — це нормально, репозиторій ще не пушився.
+  - Розмір `.git`: 19 МБ → 8.4 МБ. Комітів: 53 → 52 (один став порожнім і був відкинутий `--prune-empty`).
+  - Перевірка: `git log --all -- db/` → порожньо.
+  - Бекап старої історії: `scratchpad/backup-before-rewrite.bundle` (тимчасовий, 9.5 МБ).
+- SSH: у `~/.ssh/config` усі записи були закоментовані → git не бачив ключ. Додано блок `Host github.com` з `IdentityFile ~/.ssh/mygithub`. Бекап: `~/.ssh/config.bak`.
+- `git push -u origin master` — успішно, `master` трекає `origin/master`.
