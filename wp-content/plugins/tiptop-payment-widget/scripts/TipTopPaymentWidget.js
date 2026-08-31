@@ -38,6 +38,8 @@ window.TipTopPaymentWidget = class {
 			paymentSchema: 'Single',
 			userInfo: paymentData.userInfo,
 			receiptEmail: paymentData.userInfo.email,
+			// Hide the widget's own receipt-email field: value always comes from our form
+			emailBehavior: 'Hidden',
 		};
 
 		// Pass metadata for Salesforce

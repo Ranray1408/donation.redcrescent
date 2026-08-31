@@ -49,6 +49,12 @@
 				width: 100%;
 			}
 		}
+
+		img {
+			@media screen and (max-width: 670px) {
+				height: auto;
+			}
+		}
 	}
 
 	&__nav-wrapper {

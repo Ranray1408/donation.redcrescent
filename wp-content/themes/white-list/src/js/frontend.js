@@ -65,6 +65,10 @@ const onLoad = () => {
 		form.addEventListener('submit', (e) => {
 			e.preventDefault();
 
+			// This listener is attached before FormValidator's own one, so its preventDefault
+			// would come too late — validity has to be checked here, before launching the widget
+			if (options.validator && !options.validator.validateAll()) return;
+
 			const formData = new FormData(e.target);
 			const fields = Object.fromEntries(formData.entries());
 
@@ -129,8 +133,13 @@ const onLoad = () => {
 		metadata.source_code_id = urlParams.get('source_code_id');
 	}
 
+	// Must be created before the submit handlers below — they receive them as a guard
+	const donationValidator = new FormValidator('.js-donation-form');
+	const subscriptionValidator = new FormValidator('.js-donation-subscription-form');
+
 	donationFormSubmitHandler('.js-donation-form', {
 		metadata: metadata,
+		validator: donationValidator,
 		onSuccess: (res) => {
 			popup.openOnePopup('#popup-donation-success-modal');
 		},
@@ -139,13 +148,11 @@ const onLoad = () => {
 	donationFormSubmitHandler('.js-donation-subscription-form', {
 		isSubscription: true,
 		metadata: metadata,
+		validator: subscriptionValidator,
 		onSuccess: () => {
 			popup.openOnePopup('#popup-donation-success-modal');
 		},
 	});
-
-	new FormValidator('.js-donation-form');
-	new FormValidator('.js-donation-subscription-form');
 
 	// document.addEventListener('wpcf7mailsent', function (event) {
 	// 	setTimeout(() => {

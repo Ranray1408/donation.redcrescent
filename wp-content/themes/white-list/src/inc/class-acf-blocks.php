@@ -159,6 +159,10 @@ class WP_Rock_Blocks {
                     'category' => 'wp-rock',
                     'post_types' => $post_types,
                     'mode' => array_key_exists('mode', $block) ? $block['mode'] : 'preview',
+                    // ACF block version 3: WP 7.1 always iframes the editor canvas, which
+                    // disables ACF's inline "edit" mode for v1/v2 blocks. V3 blocks put the
+                    // fields into an expanded editor panel opened from the block toolbar.
+                    'acf_block_version' => 3,
                     'multiple' => array_key_exists('multiple', $block) ? $block['multiple'] : true,
                     'supports' => array(
                         'align' => false,

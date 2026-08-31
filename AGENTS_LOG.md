@@ -527,3 +527,114 @@ form fields → frontend.js metadata → intentParams.metadata → TipTopPay web
   - Бекап старої історії: `scratchpad/backup-before-rewrite.bundle` (тимчасовий, 9.5 МБ).
 - SSH: у `~/.ssh/config` усі записи були закоментовані → git не бачив ключ. Додано блок `Host github.com` з `IdentityFile ~/.ssh/mygithub`. Бекап: `~/.ssh/config.bak`.
 - `git push -u origin master` — успішно, `master` трекає `origin/master`.
+
+---
+
+## [2026-08-25] ACF Pro 6.0.7 → 6.8.4 + адаптація блоків до iframe-редактора WP 7.1
+
+### Проблема
+На сторінках у Гутенберзі ACF-блоки показували «Этот блок содержит ошибку и не может быть просмотрен», у консолі:
+```
+TypeError: Cannot read properties of undefined (reading 'buttons')
+    at Object.buildQuicktags (acf-input.min.js?ver=6.0.7)
+```
+
+### Причина (ланцюжок)
+1. WP 7.1 + ACF Pro 6.0.7 (листопад 2022) — розрив ~3 роки.
+2. З WP 6.3 полотно редактора — це iframe `iframe[name="editor-canvas"]`. У WP 7.1 воно вже безумовне: в `wp-includes/js/dist/editor.js` жорстко прописано `shouldIframe: true`.
+3. ACF 6.0.7 ініціалізує WYSIWYG-поле і кличе `quicktags(init)`. Конструктор `QTags` (`wp-includes/js/quicktags.js`) робить `document.getElementById(id)` — а textarea лежить в iframe, у верхньому документі його немає → `return false`.
+4. Виклик через `new` ігнорує повернутий `false` і віддає порожній об'єкт, тому перевірка ACF `if (!ed) return false` не спрацьовує.
+5. `buildQuicktags(ed)` читає `ed.settings.buttons` → `undefined` → TypeError.
+6. Виняток летить синхронно всередині React → error boundary Гутенберга («This block has encountered an error and cannot be previewed»).
+
+Тобто зламаний блок і помилка в консолі — одна проблема, не дві.
+
+### Оновлення ACF
+- Замінено дистрибутив цілком: **6.0.7 → 6.8.4**. Плагін НЕ патчився — звірка розпакованого архіву з робочим каталогом дає 0 відмінностей.
+- Бекап старої версії лежав у scratchpad сесії; ACF також є в git, відкат тривіальний.
+- Оновлення БД не знадобилось: `ACF_UPGRADE_VERSION = 5.5.0`, а в `wp_options.acf_version` було `6.0.7` → `acf_has_upgrade()` = false.
+
+### Перевірка сумісності (правити не довелось)
+- Тема використовує лише `acf_register_block_type()` і `acf_add_options_page()` + фільтр `acf/load_field/name=hide_footer_menu_items`. Все є в 6.8.4.
+- `acf-options-for-polylang` 1.1.10 чіпляється за `acf/validate_post_id`, `acf/settings/current_language`, `acf/load_value`, `acf/load_reference` і кличе `acf_options_page()`, `acf_get_reference()`, `acf_get_value()`, `acf_is_ajax()`, `acf_get_setting()` — усі вісім API на місці.
+- Екранування HTML в `the_field()` (ACF 6.2.5+) теми не стосується: `the_field()`/`the_sub_field()` не використовуються, все через `get_fields()` + `get_field_value()`.
+
+### Чому старий вигляд блоків (форма на полотні) неможливий
+ACF 6.8.4 у `acf-pro-blocks.min.js` сам вимикає режим `edit`, якщо бачить iframe:
+```js
+const s = C(a) || I();              // I() → чи є iframe[name="editor-canvas"]
+let { mode: c } = n;
+s && (c = "preview");               // є iframe → примусово прев'ю
+("auto" === c || s) && (p = false); // і ховається кнопка перемикання
+```
+Тому `'mode' => 'edit'` у реєстрації просто перетирається. Стара інлайн-форма трималась на jQuery/TinyMCE і `document.getElementById` з верхнього документа — всередині iframe це не працює (див. причину вище).
+
+### Рішення: block version 3
+- `class-acf-blocks.php` — до аргументів реєстрації додано `'acf_block_version' => 3`.
+- Зроблено параметром, а не глобальним фільтром `acf/blocks/default_block_version`, щоб зачепити рівно наші 12 блоків.
+- Наслідки всередині ACF: `api_version` стає `3`, `expanded_editor_buttons` вмикається автоматично (кнопка «Open Expanded Editor» у тулбарі й сайдбарі, відкриває панель на весь екран з усіма полями).
+- Рендер іде через `acf_rendered_block_v3()`, але той усередині кличе той самий `acf_render_block()` — `block_render()` і всі 12 шаблонів працюють без правок.
+
+### Стилі блоків у редакторі
+- ACF не має власних стилів для блоків — він лише виконує шаблон теми і віддає HTML. Мінімалістичний вигляд старої форми давали `acf-global.min.css`, `acf-input.min.css`, `wp-admin/css/forms.css`, `wp-admin/css/common.css` — вони оформлюють ФОРМУ, а не блок.
+- WP пускає в iframe лише вибрані стилі: `getCompatibilityStyles()` (`wp-includes/js/dist/block-editor.js`) копіює туди тільки ті стилі адмінки, у яких є правило з селектором `.editor-styles-wrapper` або `.wp-block`, і пропускає всі з id на `wp-`. ACF-івські `.acf-field`/`.acf-input` під фільтр не підпадають.
+- `enqueue-scripts.php` — додано `site_block_editor_styles()` на хук `enqueue_block_assets`, вантажить той самий `build/css/frontend.css`. Це єдиний хук, чиї стилі потрапляють всередину iframe; `wp_enqueue_scripts` в адмінці не виконується взагалі.
+
+### Guard проти протікання стилів в адмінку
+`enqueue_block_assets` на екрані редактора стріляє ДВІЧІ:
+- `wp-includes/block-editor.php` — всередині `_wp_get_iframed_editor_assets()`, проти тимчасового `WP_Styles` (глобали підмінені й потім відновлені) → йде в iframe;
+- `wp-includes/script-loader.php` — з `wp_common_block_scripts_and_styles()` на `admin_enqueue_scripts` → йде в справжню чергу адмінки.
+
+Під час першого проходу WP сам вішає `add_filter('should_load_block_editor_scripts_and_styles', '__return_false')`. Тому в `site_block_editor_styles()` стоїть `if (wp_should_load_block_editor_scripts_and_styles()) return;` — стилі віддаються лише в iframe-проході. На інших екранах адмінки питання не стоїть: `wp_common_block_scripts_and_styles()` там виходить раніше по власному guard'у.
+
+### Підсумок змін у коді
+- `wp-content/plugins/advanced-custom-fields-pro/` — оновлено до 6.8.4, без правок.
+- `wp-content/themes/white-list/src/inc/class-acf-blocks.php` — `+4` рядки (`acf_block_version => 3` з коментарем).
+- `wp-content/themes/white-list/src/inc/enqueue-scripts.php` — `+43` рядки (`site_block_editor_styles()` + guard).
+
+### Що змінилось для редакторів контенту
+- Полотно показує реальний рендер блоку (раніше була форма з полями).
+- Поля редагуються в панелі «Open Expanded Editor» або в сайдбарі — там ті самі поля, кнопки й TinyMCE, оформлені як раніше (панель рендериться порталом у верхньому документі, поза iframe).
+- Додалась одна дія: відкрити панель. Зберігати сторінку все одно треба окремо — «Готово» лише закриває панель.
+
+---
+
+## [2026-08-25] Порожній `Email` у вебхуку TipTopPay → `emailBehavior: 'Hidden'`
+
+### Питання клієнта
+«Некоторым пользователям удаётся отправить запрос в TipTopPay с формы БЕЗ заполнения email» — на скріні вебхука `type=Pay` порожні `Name=&Email=`.
+
+### Діагностика
+`Email` у вебхуку — це НЕ поле нашої форми, а поле «Отправить квитанцию на E-mail» всередині віджета TipTopPay. Email з форми завжди приходить у `AccountId` та `InvoiceId` (`payment_<email>_<mmddyyyy>_<suffix>`).
+
+Підтверджено трьома тестовими платежами на UAT з однієї форми:
+1. Тумблер квитанції увімкнено → `Email=terer@gmail.com` (TipTop приводить до нижнього регістру, `AccountId=Terer@gmail.com` — оригінальний).
+2. Тумблер вимкнено / поле очищено → `Email=` порожнє.
+3. Адресу в полі квитанції змінено вручну → `Email=tereryyjjjjjjjjjjjj@gmail.com` при `AccountId=Tereryy@gmail.com`.
+
+`Name=` порожнє завжди — це ім'я держателя картки, віджет його не збирає.
+
+### Причина
+Параметр `emailBehavior` за замовчуванням = `Optional`: поле квитанції видиме, редаговане й вимикається платником. Ми його ніколи не задавали.
+
+### Фікс
+- `TipTopPaymentWidget.js` — додано `emailBehavior: 'Hidden'` в `intentParams` (поруч із `receiptEmail`). Поле квитанції більше не показується, значення береться з `receiptEmail`, тобто з email форми.
+- `class-tiptop-payment-widget.php` — версія enqueue скрипта `1.1.0` → `1.2.0` для скидання кешу.
+
+### Довідка з доків (developers.tiptoppay.kz, «Платежный виджет» → «Параметры»)
+- `receiptEmail` — «Email для отправки квитанции и чека.»
+- `emailBehavior` — «Email пользователя: Required: Обязателен. Hidden: Скрыт. Optional: Необязателен.»
+- `Required` не годиться: поле лишається видимим і редагованим, стерти не можна — але замінити можна (сценарій №3 відтворився б).
+
+### Що ще НЕ зроблено
+- `metadata.email` — email донора досі не дублюється в `Data.Metadata`. Salesforce не має брати `Email` як ідентифікатор донора: це реквізит чека. Ідентифікатор — `AccountId`.
+- Порядок обробників у `frontend.js`: `donationFormSubmitHandler` вішається (рядки 132/139) РАНІШЕ за `new FormValidator(...)` (рядки 147/148), тому при невдалій валідації `paymentWidget.launch()` усе одно виконується — `preventDefault()` валідатора спрацьовує запізно. Реальний шлях: стерти email і натиснути Enter протягом debounce-вікна в 1000 мс, поки кнопка ще активна.
+
+### Перевірено на UAT — 2026-08-25
+Тестовий платіж `4711907575` після фіксу:
+- У віджеті блок «Отправить квитанцию на E-mail» відсутній повністю — тумблера й поля немає.
+- У вебхуку `AccountId=yuyuyuyuy@gmail.com` **і** `Email=yuyuyuyuy@gmail.com` — збігаються, обидва з форми.
+
+Тобто `Hidden` ховає саме ПОЛЕ, а значення `receiptEmail` далі йде в чек і в `Email` вебхука. Доки цього прямо не писали — з'ясовано емпірично.
+
+`Name=` лишається порожнім і після фіксу — це ім'я держателя картки, віджет його не збирає в принципі.

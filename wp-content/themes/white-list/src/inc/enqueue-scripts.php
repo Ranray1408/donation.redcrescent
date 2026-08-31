@@ -41,5 +41,48 @@ function site_scripts() {
 
 add_action('wp_enqueue_scripts', 'site_scripts');
 
+/**
+ * Load the compiled frontend CSS inside the block editor.
+ *
+ * ACF renders block previews from the theme templates, but ships no styling of
+ * its own, so previews are unstyled without this. Since WP 6.3 the editor canvas
+ * is an iframe and 'wp_enqueue_scripts' never runs in admin — 'enqueue_block_assets'
+ * is the only hook whose styles reach inside that iframe.
+ *
+ * The expanded editor panel renders outside the iframe, so it stays unaffected.
+ *
+ * @return void
+ */
+function site_block_editor_styles() {
+    if (!is_admin()) {
+        return;
+    }
+
+    /*
+     * 'enqueue_block_assets' fires twice on a block editor screen: once against a
+     * throwaway WP_Styles instance while WP collects the iframe assets, and once
+     * against the real admin queue. WP forces this flag to false only during the
+     * first pass, so bailing when it is true keeps the CSS out of the admin chrome.
+     */
+    if (wp_should_load_block_editor_scripts_and_styles()) {
+        return;
+    }
+
+    $frontend_css = get_template_directory() . '/build/css/frontend.css';
+
+    if (!file_exists($frontend_css)) {
+        return;
+    }
+
+    wp_enqueue_style(
+        'styles-editor',
+        get_template_directory_uri() . '/build/css/frontend.css',
+        array(),
+        gmdate('ymd-Gis', filemtime($frontend_css))
+    );
+}
+
+add_action('enqueue_block_assets', 'site_block_editor_styles');
+
 
 // Keep admin assets minimal in boilerplate (none by default)
