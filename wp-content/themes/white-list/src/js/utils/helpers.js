@@ -519,3 +519,85 @@ export const initPhoneMask = () => {
         });
     });
 };
+
+/**
+ * Collect donation form fields and launch the payment widget on submit
+ *
+ * @param {string} formSelector           - selector of the donation form
+ * @param {Object} options                - handler config
+ * @param {Object} options.widget         - TipTopPaymentWidget instance
+ * @param {Object} options.metadata       - base metadata for Salesforce
+ * @param {Object} options.validator      - FormValidator instance used as a guard
+ * @param {boolean} options.isSubscription - force subscription mode
+ * @param {Function} options.onSuccess    - called after a successful payment
+ */
+export const donationFormSubmitHandler = (formSelector, options = {}) => {
+    const form = document.querySelector(formSelector);
+    if (!form || !options.widget) return;
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        // This listener is attached before FormValidator's own one, so its preventDefault
+        // would come too late — validity has to be checked here, before launching the widget
+        if (options.validator && !options.validator.validateAll()) return;
+
+        const formData = new FormData(e.target);
+        const fields = Object.fromEntries(formData.entries());
+
+        let amount = 0;
+
+        if (fields['custom-pay-sum']) {
+            amount = parseFloat(fields['custom-pay-sum'].replace(/[^0-9]/g, ''));
+        } else {
+            amount = parseFloat(fields['pay-sum'].replace(/[^0-9]/g, ''));
+        }
+
+        const paymentData = {
+            amount: amount,
+            isSubscription: options.isSubscription !== undefined ? options.isSubscription : fields['pay-period'] === 'monthly',
+            accountId: fields.email || '',
+            email: fields.email || '',
+            userInfo: {
+                accountId: fields.email,
+                firstName: fields['first-name'] || '',
+                email: fields.email || '',
+                lastName: `${fields['last-name'] || ''}`,
+                phone: fields.phone || '',
+                birth: fields['birth-date'] || '',
+            }
+        };
+
+        // Per-block terminal override; the attribute is printed only when the block sets one
+        if (form.dataset.ttTerminal) {
+            paymentData.customTerminalId = form.dataset.ttTerminal;
+        }
+
+        // Build metadata: base from options + dynamic fields
+        paymentData.metadata = { ...(options.metadata || {}) };
+
+        // Donor personal data for Salesforce
+        if (fields['first-name']) paymentData.metadata.firstName = fields['first-name'];
+        if (fields['last-name'])  paymentData.metadata.lastName  = fields['last-name'];
+        if (fields.phone)         paymentData.metadata.phone     = fields.phone;
+        if (fields['birth-date']) paymentData.metadata.birth     = fields['birth-date'];
+
+        // Agent ID
+        const agentSelect = form.querySelector('.js-sf-agent-select');
+        if (agentSelect && agentSelect.value) {
+            paymentData.metadata.agent_id = agentSelect.value;
+        }
+
+        // Venue ID
+        const venueSelect = form.querySelector('.js-sf-venue-select');
+        if (venueSelect && venueSelect.value) {
+            paymentData.metadata.venue_id = venueSelect.value;
+        }
+
+        options.widget.launch(paymentData, paymentData.isSubscription, (result) => {
+            if (typeof options.onSuccess === 'function') {
+                options.onSuccess(result);
+            }
+        });
+    });
+};

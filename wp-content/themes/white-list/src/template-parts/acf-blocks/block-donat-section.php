@@ -7,6 +7,15 @@ $block_bg = get_field_value($fields, 'block_bg');
 
 $form_title = get_field_value($fields, 'form_title');
 
+$custom_terminal = get_field_value($fields, 'custom_terminal');
+$custom_terminal_id = trim((string) get_field_value($fields, 'custom_terminal_id'));
+
+// Per-block terminal override. The attribute is skipped unless the toggle is on AND the field
+// is filled: an empty one would override the global terminal with nothing and break the payment
+$terminal_attr = ($custom_terminal && $custom_terminal_id !== '')
+	? ' data-tt-terminal="' . esc_attr($custom_terminal_id) . '"'
+	: '';
+
 $form_fields = $fields['form_fields'] ?? null;
 
 $period_monthly = get_field_value($form_fields, 'period_monthly');
@@ -102,7 +111,7 @@ $form_text = [
 
 			<div class="donat-block__right-wrapper">
 
-				<form class="donat-block__form js-donation-form" method="POST">
+				<form class="donat-block__form js-donation-form" method="POST"<?php echo $terminal_attr; ?>>
 					<h3 class="donat-block__form-title"><?php echo $form_text['form_title']; ?></h3>
 
 					<div class="donat-block__form-radio-period-wrapper">

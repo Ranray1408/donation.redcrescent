@@ -29,7 +29,8 @@ window.TipTopPaymentWidget = class {
 
 		// Base intent params from plugin settings
 		const intentParams = {
-			publicTerminalId: tiptopSettings.terminalId,
+			// Per-block terminal from the form, falling back to the global plugin setting
+			publicTerminalId: paymentData.customTerminalId || tiptopSettings.terminalId,
 			description: paymentData.description || tiptopSettings.description,
 			currency: tiptopSettings.currency || 'KZT',
 			amount: paymentData.amount,

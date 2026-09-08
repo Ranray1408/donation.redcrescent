@@ -1,6 +1,6 @@
 import { CarAnimation } from "./components/CarAnimation";
 import { FormValidator } from "./components/FormValidator";
-import { arrowUpBtn, donationTextSlider, initPhoneMask, primaryMenu } from "./utils/helpers";
+import { arrowUpBtn, donationFormSubmitHandler, donationTextSlider, initPhoneMask, primaryMenu } from "./utils/helpers";
 import { initFaqAccordion } from "./utils/faq-accordion";
 import { initAboutTextToggle } from "./utils/about-text-toggle";
 import Popup from "./utils/popup-window";
@@ -58,72 +58,6 @@ const onLoad = () => {
 		})
 		.catch(e => console.error('SF fetch error:', e));
 
-	function donationFormSubmitHandler(formSelector, options = {}) {
-		const form = document.querySelector(formSelector);
-		if (!form) return;
-
-		form.addEventListener('submit', (e) => {
-			e.preventDefault();
-
-			// This listener is attached before FormValidator's own one, so its preventDefault
-			// would come too late — validity has to be checked here, before launching the widget
-			if (options.validator && !options.validator.validateAll()) return;
-
-			const formData = new FormData(e.target);
-			const fields = Object.fromEntries(formData.entries());
-
-			let amount = 0;
-
-			if (fields['custom-pay-sum']) {
-				amount = parseFloat(fields['custom-pay-sum'].replace(/[^0-9]/g, ''));
-			} else {
-				amount = parseFloat(fields['pay-sum'].replace(/[^0-9]/g, ''));
-			}
-
-			const paymentData = {
-				amount: amount,
-				isSubscription: options.isSubscription !== undefined ? options.isSubscription : fields['pay-period'] === 'monthly',
-				accountId: fields.email || '',
-				email: fields.email || '',
-				userInfo: {
-					accountId: fields.email,
-					firstName: fields['first-name'] || '',
-					email: fields.email || '',
-					lastName: `${fields['last-name'] || ''}`,
-					phone: fields.phone || '',
-					birth: fields['birth-date'] || '',
-				}
-			};
-
-			// Build metadata: base from options + dynamic fields
-			paymentData.metadata = { ...(options.metadata || {}) };
-
-			// Donor personal data for Salesforce
-			if (fields['first-name']) paymentData.metadata.firstName = fields['first-name'];
-			if (fields['last-name'])  paymentData.metadata.lastName  = fields['last-name'];
-			if (fields.phone)         paymentData.metadata.phone      = fields.phone;
-			if (fields['birth-date']) paymentData.metadata.birth     = fields['birth-date'];
-
-			// Agent ID
-			const agentSelect = form.querySelector('.js-sf-agent-select');
-			if (agentSelect && agentSelect.value) {
-				paymentData.metadata.agent_id = agentSelect.value;
-			}
-
-			// Venue ID
-			const venueSelect = form.querySelector('.js-sf-venue-select');
-			if (venueSelect && venueSelect.value) {
-				paymentData.metadata.venue_id = venueSelect.value;
-			}
-
-			paymentWidget.launch(paymentData, paymentData.isSubscription, (result) => {
-				if (typeof options.onSuccess === 'function') {
-					options.onSuccess(result);
-				}
-			});
-		});
-	}
-
 	const urlParams = new URLSearchParams(window.location.search);
 	const metadata = {
 		campaign_id: tiptopSettings.campaignId || 'donation.redcrescent.kz'
@@ -138,6 +72,7 @@ const onLoad = () => {
 	const subscriptionValidator = new FormValidator('.js-donation-subscription-form');
 
 	donationFormSubmitHandler('.js-donation-form', {
+		widget: paymentWidget,
 		metadata: metadata,
 		validator: donationValidator,
 		onSuccess: (res) => {
@@ -146,6 +81,7 @@ const onLoad = () => {
 	});
 
 	donationFormSubmitHandler('.js-donation-subscription-form', {
+		widget: paymentWidget,
 		isSubscription: true,
 		metadata: metadata,
 		validator: subscriptionValidator,

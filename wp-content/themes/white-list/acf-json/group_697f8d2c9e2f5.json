@@ -474,6 +474,55 @@
                     "append": ""
                 }
             ]
+        },
+        {
+            "key": "field_697f8f00c9e401",
+            "label": "Custom Terminal",
+            "name": "custom_terminal",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Use a TipTopPay terminal different from the global plugin settings",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 0,
+            "allow_in_bindings": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        },
+        {
+            "key": "field_697f8f01c9e402",
+            "label": "Terminal ID",
+            "name": "custom_terminal_id",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "TipTopPay public terminal id, for example pk_0123456789abcdef0123456789",
+            "required": 0,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_697f8f00c9e401",
+                        "operator": "==",
+                        "value": "1"
+                    }
+                ]
+            ],
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "pk_...",
+            "prepend": "",
+            "append": ""
         }
     ],
     "location": [
@@ -481,7 +530,7 @@
             {
                 "param": "block",
                 "operator": "==",
-                "value": "acf\/block-donat-subscription"
+                "value": "acf/block-donat-subscription"
             }
         ]
     ],
@@ -494,5 +543,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1779656800
+    "modified": 1788185956
 }
